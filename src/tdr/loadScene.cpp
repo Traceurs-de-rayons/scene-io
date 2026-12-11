@@ -346,30 +346,29 @@ void SceneLoader::loadAssets()
 		{
 			const auto& obj = getChildElement(asset_node, "object");
 			const std::string& obj_type = obj->getAttributes().find("type")->second.content;
-			::tdr::obj::ObjErrorCollector obj_errors;
+			std::vector<sceneIO::obj::ObjError> obj_errors;
 
 			if (obj_type == "external")
 			{
 				const std::string& path = obj->getAttributes().find("path")->second.content;
-				::tdr::obj::parseObj(asset, path, obj_errors);
+				obj_errors = sceneIO::obj::parseObj(asset, path);
 			}
 			else
 			{
 				std::istringstream ss(obj->getText());
 				const auto pos = obj->getTextBeginPos();
 
-				::tdr::obj::parseObj(asset, ss, obj_errors, pos.first, pos.second);
-				obj_errors.setFilePath(path_);
+				::tdr::obj::ReaderConfig config;
+				config.filepath    = path_;
+				config.startLine   = pos.first;
+				config.startColumn = pos.second;
+				obj_errors = sceneIO::obj::parseObj(asset, ss, config);
 			}
 
-			bool obj_has_error = false;
-			for (const ::tdr::obj::ObjError& e : obj_errors.getErrors())
-			{
-				obj_has_error = true;
+			for (const sceneIO::obj::ObjError& e : obj_errors)
 				cu::logger::error(e.getError());
-			}
 
-			if (obj_has_error) throw std::runtime_error("Cannot open the scene with an error present on the file.");
+			if (!obj_errors.empty()) throw std::runtime_error("Cannot open the scene with an error present on the file.");
 		}
 		else if (type == "primitive")
 		{
