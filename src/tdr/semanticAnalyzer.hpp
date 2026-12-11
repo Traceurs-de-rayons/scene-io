@@ -5,6 +5,8 @@
 #include "tdr/SceneSchema.hpp"
 
 #include <charconv>
+#include <type_traits>
+#include "fast_float/fast_float.h"
 
 namespace sceneIO::tdr {
 
@@ -15,13 +17,20 @@ bool isValidValue(const std::string& s, T& value)
 	
 	if (s.empty()) return false;
 
-	auto [ptr, ec] = std::from_chars(
-		s.data(),
-		s.data() + s.size(),
-		value
-	);
+	const char* first = s.data();
+	const char* last  = s.data() + s.size();
 
-	return ec == std::errc() && ptr == s.data() + s.size();
+	// libc++ (macOS) has no std::from_chars for floating point types
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		auto [ptr, ec] = fast_float::from_chars(first, last, value);
+		return ec == std::errc() && ptr == last;
+	}
+	else
+	{
+		auto [ptr, ec] = std::from_chars(first, last, value);
+		return ec == std::errc() && ptr == last;
+	}
 }
 
 TagSchema buildEffectiveSchema(const TagSchema& base, const Node& node);

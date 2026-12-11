@@ -25,13 +25,19 @@ if(NOT TARGET scene-core)
 	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../scene-core scene-core-build)
 endif()
 
-target_link_libraries(scene-io PUBLIC scene-core)
+if(NOT TARGET obj-parser)
+	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../obj-parser obj-parser-build)
+endif()
+
+target_link_libraries(scene-io PUBLIC scene-core obj-parser)
 
 target_include_directories(scene-io
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
 		$<INSTALL_INTERFACE:include>
+	PRIVATE
+		${CMAKE_CURRENT_SOURCE_DIR}/third_party
 )
 
 set_target_properties(scene-io PROPERTIES OUTPUT_NAME "scene-io")

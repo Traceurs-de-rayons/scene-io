@@ -4,6 +4,7 @@
 #include "core-utils.hpp"
 
 #include <charconv>
+#include "fast_float/fast_float.h"
 #include <filesystem>
 #include <algorithm>
 
@@ -28,7 +29,7 @@ static bool isValidFloatColor(const std::string& s)
 	if (s.empty()) return false;
 
 	float value;
-	auto [ptr, ec] = std::from_chars(
+	auto [ptr, ec] = fast_float::from_chars(
 		s.data(),
 		s.data() + s.size(),
 		value

@@ -3,6 +3,7 @@
 #include "objParser.hpp"
 
 #include <charconv>
+#include "fast_float/fast_float.h"
 #include <iostream>
 #include <vector>
 
@@ -29,7 +30,7 @@ static float getColorChar(const std::string& s)
 static float getFloat(const std::string& s)
 {
 	float value = 0.0;
-	auto [ptr, ec] = std::from_chars(
+	auto [ptr, ec] = fast_float::from_chars(
 		s.data(),
 		s.data() + s.size(),
 		value
@@ -345,24 +346,24 @@ void SceneLoader::loadAssets()
 		{
 			const auto& obj = getChildElement(asset_node, "object");
 			const std::string& obj_type = obj->getAttributes().find("type")->second.content;
-			sceneIO::parser::ObjErrorCollector obj_errors;
+			::tdr::obj::ObjErrorCollector obj_errors;
 
 			if (obj_type == "external")
 			{
 				const std::string& path = obj->getAttributes().find("path")->second.content;
-				sceneIO::parser::parseObj(asset, path, obj_errors);
+				::tdr::obj::parseObj(asset, path, obj_errors);
 			}
 			else
 			{
 				std::istringstream ss(obj->getText());
 				const auto pos = obj->getTextBeginPos();
 
-				sceneIO::parser::parseObj(asset, ss, obj_errors, pos.first, pos.second);
+				::tdr::obj::parseObj(asset, ss, obj_errors, pos.first, pos.second);
 				obj_errors.setFilePath(path_);
 			}
 
 			bool obj_has_error = false;
-			for (const sceneIO::parser::ObjError& e : obj_errors.getErrors())
+			for (const ::tdr::obj::ObjError& e : obj_errors.getErrors())
 			{
 				obj_has_error = true;
 				cu::logger::error(e.getError());
